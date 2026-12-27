@@ -61,6 +61,7 @@ class MainActivity : AppCompatActivity() {
 
         webView.loadUrl("file:///android_asset/index.html")
         AdMobManager.init(this, bannerBox)
+        DailyReminderReceiver.scheduleAll(this)
     }
 
     @Deprecated("Deprecated in Java")

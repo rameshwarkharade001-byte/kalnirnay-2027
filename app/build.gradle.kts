@@ -11,8 +11,8 @@ android {
         applicationId = "com.rktech.kalnirnay2027"
         minSdk = 24
         targetSdk = 34
-        versionCode = 5
-        versionName = "5.0.0"
+        versionCode = 6
+        versionName = "1.0.0"
     }
 
     buildTypes {
