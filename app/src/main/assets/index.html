@@ -80,6 +80,19 @@
   @keyframes pulsePop { 0%,100%{transform:scale(1)} 50%{transform:scale(1.04)} }
   @keyframes pulseGlow { from{opacity:.65} to{opacity:1} }
 
+
+  .blank-fill { background:linear-gradient(180deg,#FFFDE7,#FFF8E1); vertical-align:top !important; padding:4px 3px !important; border:1px solid #F9A825 !important; }
+  .bf-head { background:#8E0000; color:#FFEB3B; font-size:9px; font-weight:900; text-align:center; padding:2px; border-radius:3px; margin-bottom:4px; }
+  .bf-item { font-size:8px; color:#1E293B; line-height:1.35; border-bottom:1px dotted #E0C068; padding:2px 0; }
+  .bf-item b { color:#B71C1C; }
+  .lead-fill { background:#FFF3E0; vertical-align:middle !important; text-align:center; padding:3px !important; }
+  .lead-badge { font-size:9px; font-weight:900; color:#8E0000; line-height:1.3; }
+  .modal { background:#11131A; color:#F8FAFC; border:2px solid #F9A825; }
+  .modal .p-row { border-bottom:1px dashed #2E3446; color:#CBD5E1; }
+  .modal .p-row b { color:#FFD54F; }
+  .modal textarea { background:#1B1F2A; color:#fff; border:1px solid #3B4256; }
+  .btn-share { width:100%; background:#15803D; color:#fff; border:none; border-radius:8px; padding:9px; font-size:13px; font-weight:800; margin-top:6px; }
+
 </style>
 </head>
 <body>
@@ -178,9 +191,11 @@
     <div class="p-row"><span>नक्षत्र व समाप्ती</span><b id="mdNak"></b></div>
     <div class="p-row"><span>योग / चंद्रराशी</span><b id="mdYoga"></b></div>
     <div class="p-row"><span>सूर्योदय / सूर्यास्त</span><b id="mdSun"></b></div>
-    <div class="p-row"><span>राहुकाळ (अशुभ वेळ)</span><b id="mdRahu" style="color:#C62828;"></b></div>
+    <div class="p-row"><span>राहुकाळ (अशुभ वेळ)</span><b id="mdRahu" style="color:#FF6B6B;"></b></div>
+    <div class="p-row"><span>अभिजीत मुहूर्त (शुभ)</span><b id="mdAbhijit" style="color:#4ADE80;">11:55 AM - 12:45 PM</b></div>
     <textarea id="mdNote" placeholder="या तारखेची स्वतःची नोंद / रिमाइंडर लिहा..."></textarea>
     <button class="btn-save" onclick="saveNote()" id="tSaveBtn">नोट सेव्ह करा</button>
+    <button class="btn-share" onclick="shareDay()">📤 पंचांग शेअर करा</button>
   </div>
 </div>
 
@@ -236,13 +251,29 @@ function renderAll(){
   }
 
   const weeks = Math.ceil((fd + td) / 7);
+  const trailStart = (fd + td) % 7;
+  const rahuBox = `<div class="bf-head">राहुकाळ</div>
+    <div class="bf-item"><b>रवि:</b> 4:30-6:00</div>
+    <div class="bf-item"><b>सोम:</b> 7:30-9:00</div>
+    <div class="bf-item"><b>मंगळ:</b> 3:00-4:30</div>
+    <div class="bf-item"><b>बुध:</b> 12:00-1:30</div>
+    <div class="bf-item"><b>गुरू:</b> 1:30-3:00</div>
+    <div class="bf-item"><b>शुक्र:</b> 10:30-12:00</div>
+    <div class="bf-item"><b>शनि:</b> 9:00-10:30</div>
+    <div class="bf-head" style="margin-top:5px;background:#1A237E;">स्मरणार्थ</div>
+    <div class="bf-item">अभिजीत मुहूर्त:<br><b>11:55 - 12:45</b></div>`;
   let tbl = '';
   for(let r=0; r<7; r++){
     tbl += `<tr><td class="w-col w${r}">${t.wdays[r]}</td>`;
     for(let c=0; c<weeks; c++){
       const d = c*7 + r - fd + 1;
-      if(d < 1 || d > td){ tbl += '<td class="d-empty"></td>'; }
-      else {
+      if(c === 0 && d < 1){
+        if(r === 0) tbl += `<td rowspan="${fd}" class="lead-fill"><div class="lead-badge">✨ शुभ<br>${t.months[curMonth]}<br>2027</div></td>`;
+      } else if(c === weeks - 1 && d > td){
+        if(trailStart > 0 && r === trailStart) tbl += `<td rowspan="${7 - trailStart}" class="blank-fill">${rahuBox}</td>`;
+      } else if(d < 1 || d > td){
+        tbl += '<td class="d-empty"></td>';
+      } else {
         let info = monthCache[d];
         let isRed = (r===0 || (info.mf && info.mf.h));
         let moonDot = info.p.isMoonDay==='full'?'<span class="moon-full"></span>':(info.p.isMoonDay==='new'?'<span class="moon-new"></span>':'');
@@ -294,6 +325,17 @@ renderAll();
 if(!localStorage.getItem('app_lang')) openLangModal();
 
 setTimeout(()=>{ const s=document.getElementById('splashScreen'); if(s) s.classList.add('hide'); }, 2600);
+
+
+function shareDay(){
+  const txt = document.getElementById('mdDate').textContent + '\n' +
+    'तिथी: ' + document.getElementById('mdTithi').textContent + '\n' +
+    'नक्षत्र: ' + document.getElementById('mdNak').textContent + '\n' +
+    'सूर्योदय/अस्त: ' + document.getElementById('mdSun').textContent + '\n' +
+    'राहुकाळ: ' + document.getElementById('mdRahu').textContent + '\n— कालनिर्णय 2027 ॲप';
+  if(navigator.share) navigator.share({title:'कालनिर्णय 2027', text:txt});
+  else { navigator.clipboard && navigator.clipboard.writeText(txt); alert('पंचांग कॉपी झाले!'); }
+}
 
 </script>
 </body>
