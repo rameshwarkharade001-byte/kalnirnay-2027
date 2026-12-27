@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="mr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>कालनिर्णय 2027</title>
+<style>
+  :root { --primary:#1A237E; --red:#C62828; --bg:#F4F6FB; }
+  * { box-sizing:border-box; margin:0; padding:0; font-family:system-ui,-apple-system,sans-serif; }
+  body { background:var(--bg); color:#1E293B; padding-bottom:74px; }
+  header { background:linear-gradient(135deg,#1A237E,#283593); color:#fff; padding:12px 14px; display:flex; justify-content:space-between; align-items:center; position:sticky; top:0; z-index:20; }
+  .brand { font-size:19px; font-weight:800; }
+  .brand span { background:#FF6F00; color:#fff; font-size:11px; padding:2px 6px; border-radius:6px; margin-left:6px; }
+  select.lang { background:rgba(255,255,255,.18); color:#fff; border:1px solid rgba(255,255,255,.35); border-radius:8px; padding:5px 8px; font-size:13px; font-weight:600; }
+  select.lang option { color:#111; }
+  .month-bar { background:#FFF8E1; border-bottom:2px solid #FFB300; padding:10px 12px; display:flex; justify-content:space-between; align-items:center; }
+  .month-bar button { background:#1A237E; color:#fff; border:none; width:36px; height:36px; border-radius:10px; font-size:18px; font-weight:700; }
+  .month-title { text-align:center; }
+  .month-title h2 { font-size:18px; color:#1A237E; font-weight:800; }
+  .month-title p { font-size:11px; color:#B71C1C; font-weight:600; }
+  .weekdays { display:grid; grid-template-columns:repeat(7,1fr); background:#1A237E; color:#fff; text-align:center; font-size:12px; font-weight:700; padding:7px 0; }
+  .weekdays div:first-child { color:#FFAB91; }
+  .grid { display:grid; grid-template-columns:repeat(7,1fr); gap:2px; background:#CBD5E1; padding:2px; }
+  .cell { background:#fff; min-height:66px; padding:4px 3px; display:flex; flex-direction:column; justify-content:space-between; position:relative; }
+  .cell.empty { background:#F1F5F9; }
+  .cell.sun .num, .cell.hol .num { color:var(--red); }
+  .cell.hol { background:#FFF5F5; }
+  .num { font-size:18px; font-weight:800; text-align:center; }
+  .fest { font-size:9px; color:#B71C1C; text-align:center; font-weight:700; line-height:1.15; }
+  .dot { width:6px; height:6px; border-radius:50%; background:#1A237E; position:absolute; top:4px; right:4px; }
+  .section { padding:12px; display:none; }
+  .section.active { display:block; }
+  .card { background:#fff; border-radius:14px; padding:14px; margin-bottom:10px; box-shadow:0 2px 8px rgba(15,23,42,.07); border-left:4px solid #1A237E; }
+  .card.orange { border-left-color:#FF6F00; }
+  .card h3 { font-size:15px; color:#1A237E; margin-bottom:5px; }
+  .card p { font-size:13px; color:#475569; line-height:1.5; }
+  .fest-list-item { display:flex; justify-content:space-between; padding:8px 0; border-bottom:1px solid #E2E8F0; font-size:13px; }
+  .fest-list-item b { color:#C62828; }
+  nav { position:fixed; bottom:0; left:0; right:0; background:#fff; border-top:1px solid #CBD5E1; display:grid; grid-template-columns:repeat(4,1fr); z-index:30; height:60px; }
+  nav button { background:none; border:none; display:flex; flex-direction:column; align-items:center; justify-content:center; font-size:11px; color:#64748B; font-weight:600; gap:2px; }
+  nav button.active { color:#1A237E; font-weight:800; border-top:3px solid #FF6F00; }
+  nav button span { font-size:18px; }
+  .modal-bg { position:fixed; inset:0; background:rgba(0,0,0,.55); display:none; align-items:flex-end; justify-content:center; z-index:50; }
+  .modal-bg.open { display:flex; }
+  .modal { background:#fff; width:100%; max-width:480px; border-radius:20px 20px 0 0; padding:18px; }
+  .modal-head { display:flex; justify-content:space-between; align-items:center; border-bottom:1px solid #E2E8F0; padding-bottom:10px; margin-bottom:12px; }
+  .modal-date { font-size:26px; font-weight:900; color:#1A237E; }
+  .badge { background:#FFF3E0; color:#E65100; padding:4px 10px; border-radius:20px; font-size:12px; font-weight:700; display:inline-block; margin-bottom:8px; }
+  .p-row { display:flex; justify-content:space-between; font-size:13px; padding:6px 0; border-bottom:1px dashed #E2E8F0; }
+  textarea { width:100%; border:1px solid #CBD5E1; border-radius:10px; padding:10px; font-size:13px; margin-top:8px; min-height:65px; }
+  .btn-save { width:100%; background:#1A237E; color:#fff; border:none; border-radius:10px; padding:11px; font-size:14px; font-weight:700; margin-top:8px; }
+</style>
+</head>
+<body>
+<header>
+  <div class="brand">कालनिर्णय <span>2027</span></div>
+  <select class="lang" onchange="changeLang(this.value)">
+    <option value="mr">मराठी</option><option value="hi">हिंदी</option><option value="en">English</option>
+  </select>
+</header>
+<div id="tab-cal" class="section active" style="padding:0;">
+  <div class="month-bar">
+    <button onclick="moveMonth(-1)">‹</button>
+    <div class="month-title"><h2 id="mName">जानेवारी २०२७</h2><p id="mShaka">शके १९४८</p></div>
+    <button onclick="moveMonth(1)">›</button>
+  </div>
+  <div class="weekdays" id="wDays"></div>
+  <div class="grid" id="calGrid"></div>
+  <div style="padding:12px;"><div class="card orange"><h3>या महिन्यातील प्रमुख सण व सुट्ट्या</h3><div id="monthFestList"></div></div></div>
+</div>
+<div id="tab-pan" class="section">
+  <div class="card"><h3>दैनिक पंचांग २०२७</h3><p>कोणत्याही तारखेवर क्लिक करून त्या दिवसाची माहिती व नोट्स सेव्ह करा.</p></div>
+  <div class="card orange"><h3>२०२७ मधील सर्व प्रमुख सण</h3><div id="allFestList"></div></div>
+</div>
+<div id="tab-rashi" class="section">
+  <div class="card orange"><h3>वार्षिक राशिभविष्य २०२७</h3><p>सर्व १२ राशींसाठी २०२७ हे वर्ष कसे राहील ते पहा.</p></div>
+  <div id="rashiList"></div>
+</div>
+<div id="tab-muhurt" class="section">
+  <div class="card orange">
+    <h3>विवाह मुहूर्त २०२७</h3>
+    <p><b>जानेवारी:</b> १७, १८, २३, २५, २९<br><b>फेब्रुवारी:</b> ५, ६, ११, १८, १९, २४<br><b>मार्च:</b> ३, ४, ७, ११, १४<br><b>एप्रिल:</b> १९, २०, २५, २७, ३०<br><b>मे:</b> ४, ६, ११, १६, २१, २६<br><b>जून:</b> ३, ५, १०, १४, २०<br><b>नोव्हेंबर:</b> २२, २४, २८, २९<br><b>डिसेंबर:</b> ३, ४, ९, ११, १५</p>
+  </div>
+  <div class="card"><h3>मागील पान • श्री गणपतीची आरती</h3><p>सुखकर्ता दुःखहर्ता वार्ता विघ्नाची। नुरवी पूर्वी प्रेम कृपा जयाची॥ सर्वांगी सुंदर उटी शेंदुराची। कंठी झळके माळ मुक्ताफळांची॥ जय देव जय देव जय मंगलमूर्ती। दर्शनमात्रे मन कामना पुरती॥</p></div>
+</div>
+<div class="modal-bg" id="dayModal" onclick="if(event.target===this)closeModal()">
+  <div class="modal">
+    <div class="modal-head">
+      <div><div class="modal-date" id="mdDate"></div><div style="font-size:13px;color:#64748B;" id="mdSub"></div></div>
+      <button onclick="closeModal()" style="background:#F1F5F9;border:none;width:34px;height:34px;border-radius:50%;font-size:18px;">✕</button>
+    </div>
+    <div id="mdFest"></div>
+    <div class="p-row"><span>सूर्योदय / सूर्यास्त</span><b>०७:०५ AM • ०६:१८ PM</b></div>
+    <div class="p-row"><span>पंचांग विशेष</span><b>शुभ दिवस</b></div>
+    <div style="margin-top:10px;font-size:13px;font-weight:700;color:#1A237E;">+ रिमाइंडर / नोट्स:</div>
+    <textarea id="mdNote" placeholder="या तारखेची नोंद लिहा..."></textarea>
+    <button class="btn-save" onclick="saveNote()">नोट सेव्ह करा</button>
+  </div>
+</div>
+<nav>
+  <button class="active" onclick="openTab('cal',this)"><span>📅</span>कॅलेंडर</button>
+  <button onclick="openTab('pan',this)"><span>🕉️</span>पंचांग</button>
+  <button onclick="openTab('rashi',this)"><span>♈</span>राशिभविष्य</button>
+  <button onclick="openTab('muhurt',this)"><span>💍</span>मुहूर्त/पान</button>
+</nav>
+<script>
+let lang='mr', curMonth=0, selectedKey='';
+const months={mr:['जानेवारी','फेब्रुवारी','मार्च','एप्रिल','मे','जून','जुलै','ऑगस्ट','सप्टेंबर','ऑक्टोबर','नोव्हेंबर','डिसेंबर'],hi:['जनवरी','फरवरी','मार्च','अप्रैल','मई','जून','जुलाई','अगस्त','सितंबर','अक्टूबर','नवंबर','दिसंबर'],en:['January','February','March','April','May','June','July','August','September','October','November','December']};
+const shaka=['पौष/माघ • शके १९४८','माघ/फाल्गुन • शके १९४८','फाल्गुन/चैत्र • शके १९४९','चैत्र/वैशाख • शके १९४९','वैशाख/ज्येष्ठ • शके १९४९','ज्येष्ठ/आषाढ • शके १९४९','आषाढ/श्रावण • शके १९४९','श्रावण/भाद्रपद • शके १९४९','भाद्रपद/आश्विन • शके १९४९','आश्विन/कार्तिक • शके १९४९','कार्तिक/मार्गशीर्ष • शके १९४९','मार्गशीर्ष/पौष • शके १९४९'];
+const wdays={mr:['रवि','सोम','मंगळ','बुध','गुरू','शुक्र','शनि'],hi:['रवि','सोम','मंगल','बुध','गुरु','शुक्र','शनि'],en:['Sun','Mon','Tue','Wed','Thu','Fri','Sat']};
+const festivals2027={'0-1':{n:'नूतन वर्ष २०२७',h:false},'0-14':{n:'मकर संक्रांत',h:true},'0-26':{n:'प्रजासत्ताक दिन',h:true},'1-19':{n:'शिवाजी महाराज जयंती',h:true},'2-6':{n:'महाशिवरात्री',h:true},'2-22':{n:'होळी / धुलिवंदन',h:true},'3-7':{n:'गुढीपाडवा',h:true},'3-14':{n:'डॉ. आंबेडकर जयंती',h:true},'3-15':{n:'श्री रामनवमी',h:true},'4-1':{n:'महाराष्ट्र दिन',h:true},'4-20':{n:'बुद्ध पौर्णिमा',h:true},'6-15':{n:'आषाढी एकादशी',h:true},'6-18':{n:'गुरुपौर्णिमा',h:false},'7-15':{n:'स्वातंत्र्य दिन',h:true},'7-17':{n:'रक्षाबंधन',h:true},'7-25':{n:'गोकुळाष्टमी',h:true},'8-4':{n:'श्री गणेश चतुर्थी',h:true},'8-14':{n:'अनंत चतुर्दशी',h:true},'9-1':{n:'घटस्थापना',h:false},'9-2':{n:'गांधी जयंती',h:true},'9-10':{n:'दसरा',h:true},'9-29':{n:'लक्ष्मीपूजन',h:true},'9-30':{n:'दिवाळी पाडवा',h:true},'9-31':{n:'भाऊबीज',h:true},'10-10':{n:'कार्तिकी एकादशी',h:true},'11-25':{n:'ख्रिसमस',h:true}};
+const rashis=[['मेष','करिअर व व्यवसायात प्रगतीचे नवे मार्ग उघडतील.'],['वृषभ','कुटुंबात आनंद राहील, वास्तू/वाहन खरेदीचे योग.'],['मिथुन','विद्यार्थ्यांसाठी व नोकरीसाठी अत्यंत शुभ वर्ष.'],['कर्क','आरोग्याची काळजी घ्या, उत्तरार्धात मोठा आर्थिक लाभ.'],['सिंह','सामाजिक मानसन्मान वाढेल व अडकलेली कामे पूर्ण होतील.'],['कन्या','मेहनतीचे पूर्ण फळ व गुंतवणुकीतून चांगला फायदा.'],['तूळ','जोडीदाराची उत्तम साथ व व्यवसायात नफा वाढेल.'],['वृश्चिक','नवीन प्रकल्पासाठी योग्य काळ, बचत वाढेल.'],['धनु','भाग्य साथ देईल, धार्मिक कार्यात सहभाग वाढेल.'],['मकर','जुन्या अडचणी दूर होऊन प्रगतीचा वेग वाढेल.'],['कुंभ','नवीन ओळखी फायदेशीर ठरतील, तंत्रज्ञान क्षेत्रात यश.'],['मीन','मनःशांती व आर्थिक सुबत्ता लाभेल.']];
+function render(){
+  document.getElementById('mName').textContent=months[lang][curMonth]+' 2027';
+  document.getElementById('mShaka').textContent=shaka[curMonth];
+  document.getElementById('wDays').innerHTML=wdays[lang].map(d=>`<div>${d}</div>`).join('');
+  const fd=new Date(2027,curMonth,1).getDay(), td=new Date(2027,curMonth+1,0).getDate();
+  let html='', mList='';
+  for(let i=0;i<fd;i++) html+='<div class="cell empty"></div>';
+  for(let d=1;d<=td;d++){
+    const k=curMonth+'-'+d, dow=(fd+d-1)%7, f=festivals2027[k], note=localStorage.getItem('note_'+k);
+    html+=`<div class="cell${dow===0?' sun':''}${f&&f.h?' hol':''}" onclick="openDay(${d})">${note?'<div class="dot"></div>':''}<div class="num">${d}</div><div class="fest">${f?f.n:''}</div></div>`;
+    if(f) mList+=`<div class="fest-list-item"><span>${d} ${months[lang][curMonth]}</span><b>${f.n}</b></div>`;
+  }
+  document.getElementById('calGrid').innerHTML=html;
+  document.getElementById('monthFestList').innerHTML=mList||'<p style="font-size:13px;color:#64748B;">विशेष सुट्टी नाही.</p>';
+}
+function moveMonth(d){curMonth=(curMonth+d+12)%12;render();}
+function changeLang(v){lang=v;render();}
+function openTab(id,b){document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));document.getElementById('tab-'+id).classList.add('active');document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));b.classList.add('active');if(window.AdBridge)try{window.AdBridge.onSectionChange();}catch(e){}}
+function openDay(d){selectedKey=curMonth+'-'+d;const f=festivals2027[selectedKey];document.getElementById('mdDate').textContent=d+' '+months[lang][curMonth]+' 2027';document.getElementById('mdSub').textContent=shaka[curMonth];document.getElementById('mdFest').innerHTML=f?`<span class="badge">✨ ${f.n}</span>`:'';document.getElementById('mdNote').value=localStorage.getItem('note_'+selectedKey)||'';document.getElementById('dayModal').classList.add('open');}
+function closeModal(){document.getElementById('dayModal').classList.remove('open');}
+function saveNote(){const v=document.getElementById('mdNote').value.trim();if(v)localStorage.setItem('note_'+selectedKey,v);else localStorage.removeItem('note_'+selectedKey);closeModal();render();}
+document.getElementById('allFestList').innerHTML=Object.entries(festivals2027).map(([k,v])=>{const[m,d]=k.split('-');return`<div class="fest-list-item"><span>${d} ${months.mr[m]} २०२७</span><b>${v.n}</b></div>`;}).join('');
+document.getElementById('rashiList').innerHTML=rashis.map(r=>`<div class="card"><h3>${r[0]}</h3><p>${r[1]}</p></div>`).join('');
+render();
+</script>
+</body>
+</html>
