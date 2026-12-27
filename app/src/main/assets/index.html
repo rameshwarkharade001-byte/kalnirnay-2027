@@ -62,9 +62,36 @@
   .lang-opt { width:100%; padding:12px; margin:6px 0; border-radius:10px; border:2px solid #8E0000; background:#FFF8E1; color:#8E0000; font-size:15px; font-weight:800; }
   textarea { width:100%; border:1px solid #CBD5E1; border-radius:8px; padding:8px; font-size:13px; margin-top:6px; min-height:55px; }
   .btn-save { width:100%; background:#8E0000; color:#fff; border:none; border-radius:8px; padding:10px; font-size:14px; font-weight:800; margin-top:6px; }
+
+  /* Shiny Animated Splash Screen */
+  #splashScreen { position:fixed; inset:0; background:radial-gradient(circle at center,#1a1205 0%,#050508 75%); z-index:999; display:flex; flex-direction:column; align-items:center; justify-content:center; transition:opacity .6s ease, visibility .6s ease; }
+  #splashScreen.hide { opacity:0; visibility:hidden; pointer-events:none; }
+  .sp-ring { position:relative; width:210px; height:210px; border-radius:50%; padding:5px; display:flex; align-items:center; justify-content:center; animation:pulsePop 1.8s ease-in-out infinite; }
+  .sp-ring::before { content:""; position:absolute; inset:0; border-radius:50%; background:conic-gradient(from 0deg,#FFD700,#FFF8DC,#FF8C00,transparent,#C0C0C0,#FFD700); animation:spinAura 2.2s linear infinite; filter:blur(2px); }
+  .sp-ring::after { content:""; position:absolute; inset:-12px; border-radius:50%; background:radial-gradient(circle,rgba(255,200,0,.38),transparent 70%); animation:pulseGlow 1.6s ease-in-out infinite alternate; }
+  .sp-logo-box { position:relative; width:196px; height:196px; border-radius:50%; overflow:hidden; background:#000; z-index:2; box-shadow:0 0 28px rgba(255,215,0,.6); }
+  .sp-logo-box img { width:100%; height:100%; object-fit:cover; }
+  .sp-logo-box::after { content:""; position:absolute; top:-20%; left:-130%; width:75%; height:140%; background:linear-gradient(115deg,transparent,rgba(255,255,255,.75),rgba(255,215,0,.45),transparent); transform:skewX(-25deg); animation:shineSweep 1.7s ease-in-out infinite; }
+  .sp-title { margin-top:20px; font-size:26px; font-weight:900; background:linear-gradient(90deg,#FFF8DC,#FFD700,#FF9800,#FFD700); -webkit-background-clip:text; color:transparent; letter-spacing:.8px; text-shadow:0 0 18px rgba(255,193,7,.35); }
+  .sp-sub { margin-top:6px; font-size:12px; color:#FFECB3; letter-spacing:1.2px; opacity:.9; }
+  .brand-logo { box-shadow:0 0 10px rgba(255,215,0,.75); animation:pulseGlow 2s ease-in-out infinite alternate; }
+  @keyframes spinAura { to { transform:rotate(360deg); } }
+  @keyframes shineSweep { 0%{left:-130%} 60%,100%{left:150%} }
+  @keyframes pulsePop { 0%,100%{transform:scale(1)} 50%{transform:scale(1.04)} }
+  @keyframes pulseGlow { from{opacity:.65} to{opacity:1} }
+
 </style>
 </head>
 <body>
+
+<div id="splashScreen">
+  <div class="sp-ring">
+    <div class="sp-logo-box"><img src="logo.png" alt="Logo"></div>
+  </div>
+  <div class="sp-title">कालनिर्णय 2027</div>
+  <div class="sp-sub">✨ शास्त्रशुद्ध संपूर्ण वार्षिक पंचांग ✨</div>
+</div>
+
 
 <div class="modal-bg" id="langModal">
   <div class="modal" style="text-align:center;">
@@ -265,6 +292,9 @@ function saveNote(){ const v=document.getElementById('mdNote').value.trim(); if(
 
 renderAll();
 if(!localStorage.getItem('app_lang')) openLangModal();
+
+setTimeout(()=>{ const s=document.getElementById('splashScreen'); if(s) s.classList.add('hide'); }, 2600);
+
 </script>
 </body>
 </html>
