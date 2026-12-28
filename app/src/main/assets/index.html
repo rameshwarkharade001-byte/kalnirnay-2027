@@ -96,6 +96,13 @@
 </style>
 </head>
 <body>
+<!-- RK Splash -->
+<div id="rk-splash" style="position:fixed;inset:0;z-index:99999;background:radial-gradient(circle,#1e1b4b,#09090b);display:flex;flex-direction:column;align-items:center;justify-content:center;transition:opacity .5s,transform .5s;">
+  <img src="logo.png" style="width:125px;height:125px;border-radius:26px;box-shadow:0 0 35px rgba(245,158,11,.5);animation:rkPop .7s cubic-bezier(.34,1.56,.64,1) forwards;">
+  <h2 style="margin-top:20px;color:#fff;font-family:sans-serif;font-size:22px;opacity:0;animation:rkFade .6s ease .25s forwards;">मराठी कॅलेंडर २०२७</h2>
+</div>
+<style>@keyframes rkPop{0%{transform:scale(.5);opacity:0}100%{transform:scale(1);opacity:1}}@keyframes rkFade{0%{transform:translateY(14px);opacity:0}100%{transform:translateY(0);opacity:1}}</style>
+<script>window.addEventListener('load',()=>{setTimeout(()=>{let s=document.getElementById('rk-splash');if(s){s.style.opacity='0';s.style.transform='scale(1.06)';setTimeout(()=>s.remove(),500)}},1400)});</script>
 
 <div id="splashScreen">
   <div class="sp-ring">
