@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace = "com.rktech.marathicalendar2027"
+    namespace = "com.rktech.kalnirnay2027"
     compileSdk = 34
 
     defaultConfig {
